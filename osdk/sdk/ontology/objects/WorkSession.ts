@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Observation } from './Observation.js';
 import type { AttributionRecord } from './AttributionRecord.js';
 import type { GovernorDecision } from './GovernorDecision.js';
+import type { Observation } from './Observation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,23 +19,27 @@ import type {
 
 export namespace WorkSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'durationMinutes'
     | 'egressPermitted'
     | 'endedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorVerdict'
+    | 'isApproved'
     | 'observationId'
-    | 'segmentationConfidence'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'segmentationMethod'
     | 'sessionId'
     | 'startedAt'
+    | 'totalDurationMs'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerDid';
 
   export interface Links {
     readonly attributions: AttributionRecord.ObjectSet;
-    readonly governorDecisions: GovernorDecision.ObjectSet;
+    readonly governanceDecisions: GovernorDecision.ObjectSet;
     readonly observation: $SingleLinkAccessor<Observation>;
   }
 
@@ -43,15 +47,15 @@ export namespace WorkSession {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DurationMinutes'
+     *   display name: 'CreatedAt'
      */
-    readonly durationMinutes: $PropType['integer'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +83,9 @@ export namespace WorkSession {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorVerdict'
+     *   display name: 'IsApproved'
      */
-    readonly governorVerdict: $PropType['string'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -91,9 +95,21 @@ export namespace WorkSession {
     /**
      *   property status: active
      *
-     *   display name: 'SegmentationConfidence'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly segmentationConfidence: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SegmentationMethod'
+     */
+    readonly segmentationMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +125,12 @@ export namespace WorkSession {
     /**
      *   property status: active
      *
+     *   display name: 'TotalDurationMs'
+     */
+    readonly totalDurationMs: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -118,6 +140,12 @@ export namespace WorkSession {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerDid'
+     */
+    readonly workerDid: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -148,7 +176,7 @@ export interface WorkSession extends $ObjectTypeDefinition {
     strictProps: WorkSession.StrictProps;
     requiredProps: 'sessionId';
     apiName: 'WorkSession';
-    description: 'A contiguous block of time derived from observations, representing a coherent period of work as determined by the segmentation algorithm.';
+    description: 'A contiguous block of attributed work time, produced by segmenting raw observations into coherent work periods.';
     displayName: 'Segmented Work Session';
     icon: {
       type: 'blueprint';
@@ -157,14 +185,14 @@ export interface WorkSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       attributions: $ObjectMetadata.Link<AttributionRecord, true>;
-      governorDecisions: $ObjectMetadata.Link<GovernorDecision, true>;
+      governanceDecisions: $ObjectMetadata.Link<GovernorDecision, true>;
       observation: $ObjectMetadata.Link<Observation, false>;
     };
     pluralDisplayName: '';
@@ -174,15 +202,15 @@ export interface WorkSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DurationMinutes'
+       *   display name: 'CreatedAt'
        */
-      durationMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +238,9 @@ export interface WorkSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorVerdict'
+       *   display name: 'IsApproved'
        */
-      governorVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,9 +250,21 @@ export interface WorkSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SegmentationConfidence'
+       *   display name: 'OntologyVerificationState'
        */
-      segmentationConfidence: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SegmentationMethod'
+       */
+      segmentationMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,6 +280,12 @@ export interface WorkSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'TotalDurationMs'
+       */
+      totalDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -249,6 +295,12 @@ export interface WorkSession extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerDid'
+       */
+      workerDid: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WorkSession';
     status: 'ACTIVE';

@@ -18,20 +18,25 @@ import type {
 export namespace AttributionRecord {
   export type PropertyKeys =
     | 'attributedAt'
-    | 'attributedBy'
     | 'attributionId'
+    | 'billableFlag'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSelfAttributed'
-    | 'projectId'
+    | 'ontologyVerificationState'
+    | 'projectCode'
+    | 'repositoryAnchorId'
     | 'sessionId'
+    | 'targetSessionId'
+    | 'taskDescription'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerDid';
 
   export interface Links {
-    readonly session: $SingleLinkAccessor<WorkSession>;
+    readonly workSession: $SingleLinkAccessor<WorkSession>;
   }
 
   export interface Props {
@@ -44,15 +49,21 @@ export namespace AttributionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AttributedBy'
-     */
-    readonly attributedBy: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'AttributionId'
      */
     readonly attributionId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'BillableFlag'
+     */
+    readonly billableFlag: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +91,39 @@ export namespace AttributionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsSelfAttributed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSelfAttributed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProjectId'
+     *   display name: 'ProjectCode'
      */
-    readonly projectId: $PropType['string'] | undefined;
+    readonly projectCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SessionId'
      */
     readonly sessionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSessionId'
+     */
+    readonly targetSessionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaskDescription'
+     */
+    readonly taskDescription: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +136,12 @@ export namespace AttributionRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerDid'
+     */
+    readonly workerDid: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,8 +172,8 @@ export interface AttributionRecord extends $ObjectTypeDefinition {
     strictProps: AttributionRecord.StrictProps;
     requiredProps: 'attributionId';
     apiName: 'AttributionRecord';
-    description: 'A work session linked to a specific project or task, with attribution rules applied by the worker or advisor.';
-    displayName: 'Attributed Work Record';
+    description: 'A worker-supplied attribution mapping observations or sessions to projects, tasks, or billable categories.';
+    displayName: 'Attribution Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +181,13 @@ export interface AttributionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      session: $ObjectMetadata.Link<WorkSession, false>;
+      workSession: $ObjectMetadata.Link<WorkSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'attributionId';
@@ -167,15 +202,21 @@ export interface AttributionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttributedBy'
-       */
-      attributedBy: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'AttributionId'
        */
       attributionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BillableFlag'
+       */
+      billableFlag: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +244,39 @@ export interface AttributionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSelfAttributed'
+       *   display name: 'OntologyVerificationState'
        */
-      isSelfAttributed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProjectId'
+       *   display name: 'ProjectCode'
        */
-      projectId: $PropertyDef<'string', 'nullable', 'single'>;
+      projectCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SessionId'
        */
       sessionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSessionId'
+       */
+      targetSessionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaskDescription'
+       */
+      taskDescription: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +289,12 @@ export interface AttributionRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerDid'
+       */
+      workerDid: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AttributionRecord';
     status: 'ACTIVE';

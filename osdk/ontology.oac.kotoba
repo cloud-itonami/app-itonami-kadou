@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kadouworktimecapture.ontology
+(ontology cloud.itonami.kadouworktimegovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kadou")
-  (:iri-base "https://itonami.cloud/ns/kadou-work-time-capture#")
+  (:iri-base "https://itonami.cloud/ns/kadou-work-time-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kadou-work-time-capture/Observation
+  (class :kadou-work-time-governance/Observation
     (:extends [:kotoba/Resource])
-    (:implements [:kadou-work-time-capture/DomainGovernedArtifact])
-    (:primary-key :kadou-work-time-capture/observationId)
-    (:required [:kadou-work-time-capture/observationId :kadou-work-time-capture/capturedAt :kadou-work-time-capture/activityType :kadou-work-time-capture/sourceDevice :kadou-work-time-capture/workerDid :kadou-work-time-capture/isVerified :kadou-work-time-capture/workerId])
-    (:invariant "An observation may only be ingested if the caller's verified DID matches the workerDid in the observation payload; cross-worker submission i")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kadou-work-time-governance/observationId)
+    (:required [:kadou-work-time-governance/observationId :kadou-work-time-governance/capturedAt :kadou-work-time-governance/sourceApp :kadou-work-time-governance/activityType :kadou-work-time-governance/durationMs :kadou-work-time-governance/workerDid :kadou-work-time-governance/isVerified :kadou-work-time-governance/profileId])
+    (:invariant "An observation may only be ingested when the caller's verified DID matches an entry in KADOU_CALLER_ALLOWLIST and the target WorkerProfile h")
+    (:meaning "Guard"))
 
-  (class :kadou-work-time-capture/WorkSession
+  (class :kadou-work-time-governance/WorkSession
     (:extends [:kotoba/Resource])
-    (:implements [:kadou-work-time-capture/DomainGovernedArtifact])
-    (:primary-key :kadou-work-time-capture/sessionId)
-    (:required [:kadou-work-time-capture/sessionId :kadou-work-time-capture/startedAt :kadou-work-time-capture/endedAt :kadou-work-time-capture/durationMinutes :kadou-work-time-capture/segmentationConfidence :kadou-work-time-capture/governorVerdict :kadou-work-time-capture/observationId])
-    (:invariant "A work session cannot transition to 'committed' state unless the governor has issued a verdict and no surveillance-threshold flag is set.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kadou-work-time-governance/sessionId)
+    (:required [:kadou-work-time-governance/sessionId :kadou-work-time-governance/startedAt :kadou-work-time-governance/endedAt :kadou-work-time-governance/totalDurationMs :kadou-work-time-governance/segmentationMethod :kadou-work-time-governance/workerDid :kadou-work-time-governance/isApproved :kadou-work-time-governance/observationId])
+    (:invariant "A WorkSession cannot transition to isApproved=true unless a GovernorDecision with verdict 'approve' or 'commit' exists and is linked to that")
+    (:meaning "Policy"))
 
-  (class :kadou-work-time-capture/AttributionRecord
+  (class :kadou-work-time-governance/AttributionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kadou-work-time-capture/DomainGovernedArtifact])
-    (:primary-key :kadou-work-time-capture/attributionId)
-    (:required [:kadou-work-time-capture/attributionId :kadou-work-time-capture/projectId :kadou-work-time-capture/attributedBy :kadou-work-time-capture/attributedAt :kadou-work-time-capture/isSelfAttributed :kadou-work-time-capture/sessionId])
-    (:invariant "Audit ledger entries are append-only; no existing entry may be modified or deleted, and each entry must reference the hash of its predecesso")
-    (:meaning "audit"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kadou-work-time-governance/attributionId)
+    (:required [:kadou-work-time-governance/attributionId :kadou-work-time-governance/targetSessionId :kadou-work-time-governance/projectCode :kadou-work-time-governance/taskDescription :kadou-work-time-governance/billableFlag :kadou-work-time-governance/attributedAt :kadou-work-time-governance/workerDid :kadou-work-time-governance/sessionId])
+    (:invariant "Once an AuditLedgerEntry has isImmutable=true, no subsequent action may modify its payloadHash, occurredAt, or eventType fields.")
+    (:meaning "Invariant"))
 
-  (class :kadou-work-time-capture/GovernorDecision
+  (class :kadou-work-time-governance/GovernorDecision
     (:extends [:kotoba/Resource])
-    (:implements [:kadou-work-time-capture/DomainGovernedArtifact])
-    (:primary-key :kadou-work-time-capture/decisionId)
-    (:required [:kadou-work-time-capture/decisionId :kadou-work-time-capture/verdict :kadou-work-time-capture/rationale :kadou-work-time-capture/decidedAt :kadou-work-time-capture/surveillanceThresholdExceeded :kadou-work-time-capture/sessionId])
-    (:invariant "Attribution to a project may only be applied by the worker themselves or by an advisor whose suggestion the worker has explicitly accepted.")
-    (:meaning "worker-sovereignty"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kadou-work-time-governance/decisionId)
+    (:required [:kadou-work-time-governance/decisionId :kadou-work-time-governance/targetSessionId :kadou-work-time-governance/verdict :kadou-work-time-governance/rationale :kadou-work-time-governance/decidedAt :kadou-work-time-governance/isHold :kadou-work-time-governance/governorVersion :kadou-work-time-governance/sessionId])
+    (:invariant "An AttributionRecord may only be created by the worker whose workerDid matches the attribution's workerDid; no other principal may submit at")
+    (:meaning "Guard"))
 
-  (class :kadou-work-time-capture/AuditLedgerEntry
+  (class :kadou-work-time-governance/AuditLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:kadou-work-time-capture/DomainGovernedArtifact])
-    (:primary-key :kadou-work-time-capture/ledgerEntryId)
-    (:required [:kadou-work-time-capture/ledgerEntryId :kadou-work-time-capture/previousHash :kadou-work-time-capture/eventType :kadou-work-time-capture/recordedAt :kadou-work-time-capture/payloadHash :kadou-work-time-capture/decisionId])
-    (:invariant "The governor actor runs independently of the advisor actor; no single actor may both propose and approve a session without governor review.")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kadou-work-time-governance/ledgerEntryId)
+    (:required [:kadou-work-time-governance/ledgerEntryId :kadou-work-time-governance/eventType :kadou-work-time-governance/occurredAt :kadou-work-time-governance/payloadHash :kadou-work-time-governance/workerDid :kadou-work-time-governance/isImmutable :kadou-work-time-governance/profileId])
+    (:invariant "Raw Observations older than the WorkerProfile's dataRetentionDays must be deleted or aggregated; the governor must not retain raw samples be")
+    (:meaning "Policy"))
 
-  (class :kadou-work-time-capture/WorkerProfile
+  (class :kadou-work-time-governance/WorkerProfile
     (:extends [:kotoba/Resource])
-    (:implements [:kadou-work-time-capture/DomainGovernedArtifact])
-    (:primary-key :kadou-work-time-capture/workerId)
-    (:required [:kadou-work-time-capture/workerId :kadou-work-time-capture/workerDid :kadou-work-time-capture/consentGranted :kadou-work-time-capture/captureRules :kadou-work-time-capture/registeredAt :kadou-work-time-capture/isActive])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kadou-work-time-governance/profileId)
+    (:required [:kadou-work-time-governance/profileId :kadou-work-time-governance/workerDid :kadou-work-time-governance/displayName :kadou-work-time-governance/consentGrantedAt :kadou-work-time-governance/captureEnabled :kadou-work-time-governance/registeredAt :kadou-work-time-governance/dataRetentionDays])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A worker's identity and consent configuration, derived from their decentralized identifier and self-capture rules."))
+    (:meaning "A registered worker identity with capture consent, DID binding, and governance rule preferences."))
 
-  (relation :kadou-work-time-capture/workerObservations
-    (:from :kadou-work-time-capture/WorkerProfile)
-    (:to :kadou-work-time-capture/Observation)
-    (:foreign-key :kadou-work-time-capture/workerId))
+  (relation :kadou-work-time-governance/workerObservations
+    (:from :kadou-work-time-governance/WorkerProfile)
+    (:to :kadou-work-time-governance/Observation)
+    (:foreign-key :kadou-work-time-governance/profileId))
 
-  (relation :kadou-work-time-capture/observationSessions
-    (:from :kadou-work-time-capture/Observation)
-    (:to :kadou-work-time-capture/WorkSession)
-    (:foreign-key :kadou-work-time-capture/observationId))
+  (relation :kadou-work-time-governance/sessionAttributions
+    (:from :kadou-work-time-governance/WorkSession)
+    (:to :kadou-work-time-governance/AttributionRecord)
+    (:foreign-key :kadou-work-time-governance/sessionId))
 
-  (relation :kadou-work-time-capture/sessionAttributions
-    (:from :kadou-work-time-capture/WorkSession)
-    (:to :kadou-work-time-capture/AttributionRecord)
-    (:foreign-key :kadou-work-time-capture/sessionId))
+  (relation :kadou-work-time-governance/sessionGovernanceDecisions
+    (:from :kadou-work-time-governance/WorkSession)
+    (:to :kadou-work-time-governance/GovernorDecision)
+    (:foreign-key :kadou-work-time-governance/sessionId))
 
-  (relation :kadou-work-time-capture/sessionGovernorDecisions
-    (:from :kadou-work-time-capture/WorkSession)
-    (:to :kadou-work-time-capture/GovernorDecision)
-    (:foreign-key :kadou-work-time-capture/sessionId))
+  (relation :kadou-work-time-governance/workerLedgerEntries
+    (:from :kadou-work-time-governance/WorkerProfile)
+    (:to :kadou-work-time-governance/AuditLedgerEntry)
+    (:foreign-key :kadou-work-time-governance/profileId))
 
-  (relation :kadou-work-time-capture/decisionLedgerEntries
-    (:from :kadou-work-time-capture/GovernorDecision)
-    (:to :kadou-work-time-capture/AuditLedgerEntry)
-    (:foreign-key :kadou-work-time-capture/decisionId))
+  (relation :kadou-work-time-governance/observationSessions
+    (:from :kadou-work-time-governance/Observation)
+    (:to :kadou-work-time-governance/WorkSession)
+    (:foreign-key :kadou-work-time-governance/observationId))
 
-  (action :kadou-work-time-capture/ingest-observation
-    (:target :kadou-work-time-capture/Observation)
+  (cross-relation :kadou-work-time-governance/kadouWorkTimeGovernanceToRepositoryAnchor
+    (:from :kadou-work-time-governance/Observation)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kadou-work-time-governance/repositoryAnchorId))
+
+  (cross-relation :kadou-work-time-governance/kadouWorkTimeGovernanceToCanonicalParent
+    (:from :kadou-work-time-governance/Observation)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kadou-work-time-governance/canonicalTargetId))
+
+  (action :kadou-work-time-governance/ingest-observation
+    (:target :kadou-work-time-governance/Observation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Accept a new time-stamped observation from the capture agent, verifying DID signature and appending to the audit ledger."))
+    (:meaning "Record a new time-stamped observation from the capture agent, verifying the caller's DID against the allowlist before acceptance."))
 
-  (action :kadou-work-time-capture/segment-work-session
-    (:target :kadou-work-time-capture/WorkSession)
+  (action :kadou-work-time-governance/segment-work-session
+    (:target :kadou-work-time-governance/WorkSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run the segmentation algorithm over a batch of observations to produce a contiguous work session with confidence scoring."))
+    (:meaning "Group consecutive observations into a coherent work session using the kotoba-lang/activity segmentation rules."))
 
-  (action :kadou-work-time-capture/apply-attribution
-    (:target :kadou-work-time-capture/AttributionRecord)
+  (action :kadou-work-time-governance/apply-attribution
+    (:target :kadou-work-time-governance/AttributionRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Link a work session to a project or task, either by worker self-attribution or advisor suggestion."))
+    (:meaning "Attach a worker-supplied project or task attribution to a segmented work session."))
 
-  (action :kadou-work-time-capture/issue-governor-verdict
-    (:target :kadou-work-time-capture/GovernorDecision)
+  (action :kadou-work-time-governance/issue-governor-verdict
+    (:target :kadou-work-time-governance/GovernorDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run the independent governor against a proposed session to produce a commit, approve, or HOLD decision with rationale."))
+    (:meaning "Emit an independent governance verdict (commit, approve, or HOLD) on a work session after advisor-LLM review."))
 
-  (action :kadou-work-time-capture/append-ledger-entry
-    (:target :kadou-work-time-capture/AuditLedgerEntry)
+  (action :kadou-work-time-governance/register-worker-profile
+    (:target :kadou-work-time-governance/WorkerProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Append a new cryptographically chained entry to the append-only audit ledger, ensuring tamper-evidence."))
+    (:meaning "Create or update a worker profile, binding a DID to capture consent and data-retention preferences."))
 
-  (action :kadou-work-time-capture/register-worker-profile
-    (:target :kadou-work-time-capture/WorkerProfile)
+  (action :kadou-work-time-governance/append-ledger-entry
+    (:target :kadou-work-time-governance/AuditLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create or update a worker profile from a verified DID, establishing consent and capture rules."))
+    (:meaning "Write an immutable, hash-chained entry to the append-only audit ledger for any lifecycle event."))
 
 )

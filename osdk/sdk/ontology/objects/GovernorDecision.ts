@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorkSession } from './WorkSession.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,35 @@ import type {
 
 export namespace GovernorDecision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
     | 'decisionId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
+    | 'governorVersion'
+    | 'isHold'
+    | 'ontologyVerificationState'
     | 'rationale'
+    | 'repositoryAnchorId'
     | 'sessionId'
-    | 'surveillanceThresholdExceeded'
+    | 'targetSessionId'
     | 'updatedAt'
     | 'validationDigest'
     | 'verdict';
 
   export interface Links {
-    readonly ledgerEntries: AuditLedgerEntry.ObjectSet;
-    readonly session: $SingleLinkAccessor<WorkSession>;
+    readonly workSession: $SingleLinkAccessor<WorkSession>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +85,33 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
+     *   display name: 'GovernorVersion'
+     */
+    readonly governorVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsHold'
+     */
+    readonly isHold: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Rationale'
      */
     readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,9 +121,9 @@ export namespace GovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'SurveillanceThresholdExceeded'
+     *   display name: 'TargetSessionId'
      */
-    readonly surveillanceThresholdExceeded: $PropType['boolean'] | undefined;
+    readonly targetSessionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +172,7 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
     strictProps: GovernorDecision.StrictProps;
     requiredProps: 'decisionId';
     apiName: 'GovernorDecision';
-    description: "An immutable record of the independent governor's verdict on a proposed work session, enforcing anti-surveillance invariants.";
+    description: 'An independent governance verdict issued by the KadouGovernor on a work session or attribution, enforcing anti-surveillance and data-sovereignty rules.';
     displayName: 'Governor Decision';
     icon: {
       type: 'blueprint';
@@ -148,19 +181,24 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
-      session: $ObjectMetadata.Link<WorkSession, false>;
+      workSession: $ObjectMetadata.Link<WorkSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'decisionId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +238,33 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GovernorVersion'
+       */
+      governorVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsHold'
+       */
+      isHold: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Rationale'
        */
       rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,9 +274,9 @@ export interface GovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SurveillanceThresholdExceeded'
+       *   display name: 'TargetSessionId'
        */
-      surveillanceThresholdExceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      targetSessionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

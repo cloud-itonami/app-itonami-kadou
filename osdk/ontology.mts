@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kadou under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,26 @@ export const objObservation = defineObject({
   apiName: "Observation",
   displayName: "Captured Observation",
   pluralDisplayName: "Captured Observations",
-  description: "A single time-stamped activity sample emitted by the capture agent, representing raw evidence of work-time before segmentation or attribution.",
+  description: "A single time-stamped data point captured by the capture agent, representing raw activity evidence before segmentation or attribution.",
   primaryKeyPropertyApiName: "observationId",
   titlePropertyApiName: "observationId",
   implementsInterfaces: interfaceMapping,
   properties: {
     observationId: str(),
     capturedAt: ts(),
+    sourceApp: str(),
     activityType: str(),
-    sourceDevice: str(),
+    durationMs: int(),
     workerDid: str(),
     isVerified: bool(),
-    workerId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    profileId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +157,7 @@ export const objWorkSession = defineObject({
   apiName: "WorkSession",
   displayName: "Segmented Work Session",
   pluralDisplayName: "Segmented Work Sessions",
-  description: "A contiguous block of time derived from observations, representing a coherent period of work as determined by the segmentation algorithm.",
+  description: "A contiguous block of attributed work time, produced by segmenting raw observations into coherent work periods.",
   primaryKeyPropertyApiName: "sessionId",
   titlePropertyApiName: "sessionId",
   implementsInterfaces: interfaceMapping,
@@ -117,14 +165,18 @@ export const objWorkSession = defineObject({
     sessionId: str(),
     startedAt: ts(),
     endedAt: ts(),
-    durationMinutes: int(),
-    segmentationConfidence: dbl(),
-    governorVerdict: str(),
+    totalDurationMs: int(),
+    segmentationMethod: str(),
+    workerDid: str(),
+    isApproved: bool(),
     observationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,23 +184,28 @@ export const objWorkSession = defineObject({
 
 export const objAttributionRecord = defineObject({
   apiName: "AttributionRecord",
-  displayName: "Attributed Work Record",
-  pluralDisplayName: "Attributed Work Records",
-  description: "A work session linked to a specific project or task, with attribution rules applied by the worker or advisor.",
+  displayName: "Attribution Record",
+  pluralDisplayName: "Attribution Records",
+  description: "A worker-supplied attribution mapping observations or sessions to projects, tasks, or billable categories.",
   primaryKeyPropertyApiName: "attributionId",
   titlePropertyApiName: "attributionId",
   implementsInterfaces: interfaceMapping,
   properties: {
     attributionId: str(),
-    projectId: str(),
-    attributedBy: str(),
+    targetSessionId: str(),
+    projectCode: str(),
+    taskDescription: str(),
+    billableFlag: bool(),
     attributedAt: ts(),
-    isSelfAttributed: bool(),
+    workerDid: str(),
     sessionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,21 +215,26 @@ export const objGovernorDecision = defineObject({
   apiName: "GovernorDecision",
   displayName: "Governor Decision",
   pluralDisplayName: "Governor Decisions",
-  description: "An immutable record of the independent governor's verdict on a proposed work session, enforcing anti-surveillance invariants.",
+  description: "An independent governance verdict issued by the KadouGovernor on a work session or attribution, enforcing anti-surveillance and data-sovereignty rules.",
   primaryKeyPropertyApiName: "decisionId",
   titlePropertyApiName: "decisionId",
   implementsInterfaces: interfaceMapping,
   properties: {
     decisionId: str(),
+    targetSessionId: str(),
     verdict: str(),
     rationale: str(),
     decidedAt: ts(),
-    surveillanceThresholdExceeded: bool(),
+    isHold: bool(),
+    governorVersion: str(),
     sessionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,21 +244,25 @@ export const objAuditLedgerEntry = defineObject({
   apiName: "AuditLedgerEntry",
   displayName: "Audit Ledger Entry",
   pluralDisplayName: "Audit Ledger Entrys",
-  description: "An append-only, cryptographically chained entry in the audit ledger recording state transitions and governance actions.",
+  description: "An immutable, append-only record in the audit ledger capturing every governance action, attribution change, and session lifecycle event.",
   primaryKeyPropertyApiName: "ledgerEntryId",
   titlePropertyApiName: "ledgerEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
     ledgerEntryId: str(),
-    previousHash: str(),
     eventType: str(),
-    recordedAt: ts(),
+    occurredAt: ts(),
     payloadHash: str(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    workerDid: str(),
+    isImmutable: bool(),
+    profileId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,21 +272,25 @@ export const objWorkerProfile = defineObject({
   apiName: "WorkerProfile",
   displayName: "Worker Profile",
   pluralDisplayName: "Worker Profiles",
-  description: "A worker's identity and consent configuration, derived from their decentralized identifier and self-capture rules.",
-  primaryKeyPropertyApiName: "workerId",
-  titlePropertyApiName: "workerId",
+  description: "A registered worker identity with capture consent, DID binding, and governance rule preferences.",
+  primaryKeyPropertyApiName: "profileId",
+  titlePropertyApiName: "profileId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    workerId: str(),
+    profileId: str(),
     workerDid: str(),
-    consentGranted: bool(),
-    captureRules: str(),
+    displayName: str(),
+    consentGrantedAt: ts(),
+    captureEnabled: bool(),
     registeredAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    dataRetentionDays: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -246,30 +316,7 @@ export const linkWorkerObservations = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "workerId",
-});
-
-export const linkObservationSessions = defineLink({
-  apiName: "observationSessions",
-  one: {
-    object: objObservation,
-    metadata: {
-      apiName: "sessions",
-      displayName: "sessions",
-      pluralDisplayName: "sessions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWorkSession,
-    metadata: {
-      apiName: "observation",
-      displayName: "observation",
-      pluralDisplayName: "observation",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "observationId",
+  manyForeignKeyProperty: "profileId",
 });
 
 export const linkSessionAttributions = defineLink({
@@ -286,42 +333,42 @@ export const linkSessionAttributions = defineLink({
   toMany: {
     object: objAttributionRecord,
     metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
+      apiName: "workSession",
+      displayName: "workSession",
+      pluralDisplayName: "workSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "sessionId",
 });
 
-export const linkSessionGovernorDecisions = defineLink({
-  apiName: "sessionGovernorDecisions",
+export const linkSessionGovernanceDecisions = defineLink({
+  apiName: "sessionGovernanceDecisions",
   one: {
     object: objWorkSession,
     metadata: {
-      apiName: "governorDecisions",
-      displayName: "governorDecisions",
-      pluralDisplayName: "governorDecisions",
+      apiName: "governanceDecisions",
+      displayName: "governanceDecisions",
+      pluralDisplayName: "governanceDecisions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGovernorDecision,
     metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
+      apiName: "workSession",
+      displayName: "workSession",
+      pluralDisplayName: "workSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "sessionId",
 });
 
-export const linkDecisionLedgerEntries = defineLink({
-  apiName: "decisionLedgerEntries",
+export const linkWorkerLedgerEntries = defineLink({
+  apiName: "workerLedgerEntries",
   one: {
-    object: objGovernorDecision,
+    object: objWorkerProfile,
     metadata: {
       apiName: "ledgerEntries",
       displayName: "ledgerEntries",
@@ -332,26 +379,95 @@ export const linkDecisionLedgerEntries = defineLink({
   toMany: {
     object: objAuditLedgerEntry,
     metadata: {
-      apiName: "governorDecision",
-      displayName: "governorDecision",
-      pluralDisplayName: "governorDecision",
+      apiName: "workerProfile",
+      displayName: "workerProfile",
+      pluralDisplayName: "workerProfile",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "decisionId",
+  manyForeignKeyProperty: "profileId",
+});
+
+export const linkObservationSessions = defineLink({
+  apiName: "observationSessions",
+  one: {
+    object: objObservation,
+    metadata: {
+      apiName: "workSessions",
+      displayName: "workSessions",
+      pluralDisplayName: "workSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkSession,
+    metadata: {
+      apiName: "observation",
+      displayName: "observation",
+      pluralDisplayName: "observation",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "observationId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kadouWorkTimeGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kadouWorkTimeGovernanceGovernedRecords",
+      displayName: "kadouWorkTimeGovernanceGovernedRecords",
+      pluralDisplayName: "kadouWorkTimeGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objObservation,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kadouWorkTimeGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kadouWorkTimeGovernanceDomainItems",
+      displayName: "kadouWorkTimeGovernanceDomainItems",
+      pluralDisplayName: "kadouWorkTimeGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objObservation,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionIngestObservation = defineCreateObjectAction({
   objectType: objObservation,
   apiName: "ingest-observation",
   displayName: "Ingest Observation",
-  description: "Accept a new time-stamped observation from the capture agent, verifying DID signature and appending to the audit ledger.",
+  description: "Record a new time-stamped observation from the capture agent, verifying the caller's DID against the allowlist before acceptance.",
   status: "active",
   parameterConfiguration: {
     observationId: reqStr(),
     capturedAt: reqTs(),
+    sourceApp: reqStr(),
     activityType: reqStr(),
-    sourceDevice: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,13 +480,13 @@ export const actionSegmentWorkSession = defineCreateObjectAction({
   objectType: objWorkSession,
   apiName: "segment-work-session",
   displayName: "Segment Work Session",
-  description: "Run the segmentation algorithm over a batch of observations to produce a contiguous work session with confidence scoring.",
+  description: "Group consecutive observations into a coherent work session using the kotoba-lang/activity segmentation rules.",
   status: "active",
   parameterConfiguration: {
     sessionId: reqStr(),
     startedAt: reqTs(),
     endedAt: reqTs(),
-    durationMinutes: reqInt(),
+    totalDurationMs: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -383,13 +499,13 @@ export const actionApplyAttribution = defineCreateObjectAction({
   objectType: objAttributionRecord,
   apiName: "apply-attribution",
   displayName: "Apply Attribution",
-  description: "Link a work session to a project or task, either by worker self-attribution or advisor suggestion.",
+  description: "Attach a worker-supplied project or task attribution to a segmented work session.",
   status: "active",
   parameterConfiguration: {
     attributionId: reqStr(),
-    projectId: reqStr(),
-    attributedBy: reqStr(),
-    attributedAt: reqTs(),
+    targetSessionId: reqStr(),
+    projectCode: reqStr(),
+    taskDescription: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,32 +518,13 @@ export const actionIssueGovernorVerdict = defineCreateObjectAction({
   objectType: objGovernorDecision,
   apiName: "issue-governor-verdict",
   displayName: "Issue Governor Verdict",
-  description: "Run the independent governor against a proposed session to produce a commit, approve, or HOLD decision with rationale.",
+  description: "Emit an independent governance verdict (commit, approve, or HOLD) on a work session after advisor-LLM review.",
   status: "active",
   parameterConfiguration: {
     decisionId: reqStr(),
+    targetSessionId: reqStr(),
     verdict: reqStr(),
     rationale: reqStr(),
-    decidedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendLedgerEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "append-ledger-entry",
-  displayName: "Append Ledger Entry",
-  description: "Append a new cryptographically chained entry to the append-only audit ledger, ensuring tamper-evidence.",
-  status: "active",
-  parameterConfiguration: {
-    ledgerEntryId: reqStr(),
-    previousHash: reqStr(),
-    eventType: reqStr(),
-    recordedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -440,13 +537,32 @@ export const actionRegisterWorkerProfile = defineCreateObjectAction({
   objectType: objWorkerProfile,
   apiName: "register-worker-profile",
   displayName: "Register Worker Profile",
-  description: "Create or update a worker profile from a verified DID, establishing consent and capture rules.",
+  description: "Create or update a worker profile, binding a DID to capture consent and data-retention preferences.",
   status: "active",
   parameterConfiguration: {
-    workerId: reqStr(),
+    profileId: reqStr(),
     workerDid: reqStr(),
-    consentGranted: reqBool(),
-    captureRules: reqStr(),
+    displayName: reqStr(),
+    consentGrantedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAppendLedgerEntry = defineCreateObjectAction({
+  objectType: objAuditLedgerEntry,
+  apiName: "append-ledger-entry",
+  displayName: "Append Ledger Entry",
+  description: "Write an immutable, hash-chained entry to the append-only audit ledger for any lifecycle event.",
+  status: "active",
+  parameterConfiguration: {
+    ledgerEntryId: reqStr(),
+    eventType: reqStr(),
+    occurredAt: reqTs(),
+    payloadHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

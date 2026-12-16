@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorDecision } from './GovernorDecision.js';
+import type { WorkerProfile } from './WorkerProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,40 @@ import type {
 
 export namespace AuditLedgerEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
     | 'egressPermitted'
     | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isImmutable'
     | 'ledgerEntryId'
+    | 'occurredAt'
+    | 'ontologyVerificationState'
     | 'payloadHash'
-    | 'previousHash'
-    | 'recordedAt'
+    | 'profileId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerDid';
 
   export interface Links {
-    readonly governorDecision: $SingleLinkAccessor<GovernorDecision>;
+    readonly workerProfile: $SingleLinkAccessor<WorkerProfile>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'CreatedAt'
      */
-    readonly decisionId: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +78,27 @@ export namespace AuditLedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'IsImmutable'
+     */
+    readonly isImmutable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LedgerEntryId'
      */
     readonly ledgerEntryId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'OccurredAt'
+     */
+    readonly occurredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +108,15 @@ export namespace AuditLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'PreviousHash'
+     *   display name: 'ProfileId'
      */
-    readonly previousHash: $PropType['string'] | undefined;
+    readonly profileId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +129,12 @@ export namespace AuditLedgerEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerDid'
+     */
+    readonly workerDid: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
     strictProps: AuditLedgerEntry.StrictProps;
     requiredProps: 'ledgerEntryId';
     apiName: 'AuditLedgerEntry';
-    description: 'An append-only, cryptographically chained entry in the audit ledger recording state transitions and governance actions.';
+    description: 'An immutable, append-only record in the audit ledger capturing every governance action, attribution change, and session lifecycle event.';
     displayName: 'Audit Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governorDecision: $ObjectMetadata.Link<GovernorDecision, false>;
+      workerProfile: $ObjectMetadata.Link<WorkerProfile, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'ledgerEntryId';
@@ -161,15 +189,15 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'CreatedAt'
        */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +225,27 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsImmutable'
+       */
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LedgerEntryId'
        */
       ledgerEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OccurredAt'
+       */
+      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +255,15 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PreviousHash'
+       *   display name: 'ProfileId'
        */
-      previousHash: $PropertyDef<'string', 'nullable', 'single'>;
+      profileId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +276,12 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerDid'
+       */
+      workerDid: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AuditLedgerEntry';
     status: 'ACTIVE';

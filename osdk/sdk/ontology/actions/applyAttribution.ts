@@ -14,19 +14,25 @@ export namespace applyAttribution {
     attributedAt: {
       displayName: 'AttributedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
-    };
-    attributedBy: {
-      displayName: 'AttributedBy';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     attributionId: {
       displayName: 'AttributionId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    billableFlag: {
+      displayName: 'BillableFlag';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,22 +59,40 @@ export namespace applyAttribution {
       nullable: false;
       type: 'string';
     };
-    isSelfAttributed: {
-      displayName: 'IsSelfAttributed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    projectId: {
-      displayName: 'ProjectId';
+    projectCode: {
+      displayName: 'ProjectCode';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sessionId: {
       displayName: 'SessionId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    targetSessionId: {
+      displayName: 'TargetSessionId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    taskDescription: {
+      displayName: 'TaskDescription';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -83,17 +107,25 @@ export namespace applyAttribution {
       nullable: false;
       type: 'string';
     };
+    workerDid: {
+      displayName: 'WorkerDid';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Link a work session to a project or task, either by worker self-attribution or advisor suggestion.
+   * Attach a worker-supplied project or task attribution to a segmented work session.
    */
   export interface Params {
-    readonly attributedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly attributedBy: ActionParam.PrimitiveType<'string'>;
+    readonly attributedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly attributionId: ActionParam.PrimitiveType<'string'>;
+
+    readonly billableFlag?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +135,29 @@ export namespace applyAttribution {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSelfAttributed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly projectId: ActionParam.PrimitiveType<'string'>;
+    readonly projectCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sessionId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetSessionId: ActionParam.PrimitiveType<'string'>;
+
+    readonly taskDescription: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerDid?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Link a work session to a project or task, either by worker self-attribution or advisor suggestion.
+     * Attach a worker-supplied project or task attribution to a segmented work session.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyAttribution.Params,
@@ -132,29 +172,34 @@ export namespace applyAttribution {
 }
 
 /**
- * Link a work session to a project or task, either by worker self-attribution or advisor suggestion.
+ * Attach a worker-supplied project or task attribution to a segmented work session.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} attributedAt
- * @param {ActionParam.PrimitiveType<"string">} attributedBy
+ * @param {ActionParam.PrimitiveType<"timestamp">} [attributedAt]
  * @param {ActionParam.PrimitiveType<"string">} attributionId
+ * @param {ActionParam.PrimitiveType<"boolean">} [billableFlag]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSelfAttributed]
- * @param {ActionParam.PrimitiveType<"string">} projectId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} projectCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [sessionId]
+ * @param {ActionParam.PrimitiveType<"string">} targetSessionId
+ * @param {ActionParam.PrimitiveType<"string">} taskDescription
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [workerDid]
  */
 export interface applyAttribution extends ActionDefinition<applyAttribution.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyAttribution';
-    description: 'Link a work session to a project or task, either by worker self-attribution or advisor suggestion.';
+    description: 'Attach a worker-supplied project or task attribution to a segmented work session.';
     displayName: 'Apply Attribution';
     modifiedEntities: {
       AttributionRecord: {
