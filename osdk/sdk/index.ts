@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AttributionRecord,
   AuditLedgerEntry,
+  RepositoryAnchor,
   GovernorDecision,
+  SekaiShushuDomain,
   Observation,
   WorkerProfile,
   WorkSession,

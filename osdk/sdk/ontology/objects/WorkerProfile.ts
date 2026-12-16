@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Observation } from './Observation.js';
+import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,20 +18,25 @@ import type {
 
 export namespace WorkerProfile {
   export type PropertyKeys =
-    | 'captureRules'
-    | 'consentGranted'
+    | 'canonicalTargetId'
+    | 'captureEnabled'
+    | 'consentGrantedAt'
     | 'createdAt'
+    | 'dataRetentionDays'
+    | 'displayName'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'profileId'
     | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerDid'
-    | 'workerId';
+    | 'workerDid';
 
   export interface Links {
+    readonly ledgerEntries: AuditLedgerEntry.ObjectSet;
     readonly observations: Observation.ObjectSet;
   }
 
@@ -38,21 +44,39 @@ export namespace WorkerProfile {
     /**
      *   property status: active
      *
-     *   display name: 'CaptureRules'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly captureRules: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConsentGranted'
+     *   display name: 'CaptureEnabled'
      */
-    readonly consentGranted: $PropType['boolean'] | undefined;
+    readonly captureEnabled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsentGrantedAt'
+     */
+    readonly consentGrantedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DataRetentionDays'
+     */
+    readonly dataRetentionDays: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisplayName'
+     */
+    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +98,27 @@ export namespace WorkerProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProfileId'
+     */
+    readonly profileId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +137,6 @@ export namespace WorkerProfile {
      *   display name: 'WorkerDid'
      */
     readonly workerDid: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerId'
-     */
-    readonly workerId: $PropType['string'];
   }
   export type StrictProps = Props;
 
@@ -128,16 +158,16 @@ export interface WorkerProfile extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WorkerProfile';
-  primaryKeyApiName: 'workerId';
+  primaryKeyApiName: 'profileId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WorkerProfile.ObjectSet;
     props: WorkerProfile.Props;
     linksType: WorkerProfile.Links;
     strictProps: WorkerProfile.StrictProps;
-    requiredProps: 'workerId';
+    requiredProps: 'profileId';
     apiName: 'WorkerProfile';
-    description: "A worker's identity and consent configuration, derived from their decentralized identifier and self-capture rules.";
+    description: 'A registered worker identity with capture consent, DID binding, and governance rule preferences.';
     displayName: 'Worker Profile';
     icon: {
       type: 'blueprint';
@@ -146,36 +176,55 @@ export interface WorkerProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      ledgerEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
       observations: $ObjectMetadata.Link<Observation, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'workerId';
+    primaryKeyApiName: 'profileId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CaptureRules'
+       *   display name: 'CanonicalTargetId'
        */
-      captureRules: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConsentGranted'
+       *   display name: 'CaptureEnabled'
        */
-      consentGranted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      captureEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsentGrantedAt'
+       */
+      consentGrantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DataRetentionDays'
+       */
+      dataRetentionDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisplayName'
+       */
+      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +246,27 @@ export interface WorkerProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProfileId'
+       */
+      profileId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +285,10 @@ export interface WorkerProfile extends $ObjectTypeDefinition {
        *   display name: 'WorkerDid'
        */
       workerDid: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerId'
-       */
-      workerId: $PropertyDef<'string', 'non-nullable', 'single'>;
     };
     rid: 'ri.WorkerProfile';
     status: 'ACTIVE';
-    titleProperty: 'workerId';
+    titleProperty: 'profileId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +298,7 @@ export const WorkerProfile = {
   type: 'object',
   apiName: 'WorkerProfile',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'workerId',
+  primaryKeyApiName: 'profileId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WorkerProfile',

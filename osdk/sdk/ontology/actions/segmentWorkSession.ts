@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace segmentWorkSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durationMinutes: {
-      displayName: 'DurationMinutes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,11 +47,11 @@ export namespace segmentWorkSession {
       nullable: false;
       type: 'string';
     };
-    governorVerdict: {
-      displayName: 'GovernorVerdict';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'boolean';
     };
     observationId: {
       displayName: 'ObservationId';
@@ -59,11 +59,23 @@ export namespace segmentWorkSession {
       nullable: true;
       type: 'string';
     };
-    segmentationConfidence: {
-      displayName: 'SegmentationConfidence';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    segmentationMethod: {
+      displayName: 'SegmentationMethod';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sessionId: {
       displayName: 'SessionId';
@@ -77,6 +89,12 @@ export namespace segmentWorkSession {
       nullable: false;
       type: 'timestamp';
     };
+    totalDurationMs: {
+      displayName: 'TotalDurationMs';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -89,15 +107,21 @@ export namespace segmentWorkSession {
       nullable: false;
       type: 'string';
     };
+    workerDid: {
+      displayName: 'WorkerDid';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Run the segmentation algorithm over a batch of observations to produce a contiguous work session with confidence scoring.
+   * Group consecutive observations into a coherent work session using the kotoba-lang/activity segmentation rules.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly durationMinutes: ActionParam.PrimitiveType<'integer'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,25 +131,33 @@ export namespace segmentWorkSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorVerdict?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly segmentationConfidence?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly segmentationMethod?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sessionId: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly totalDurationMs: ActionParam.PrimitiveType<'integer'>;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerDid?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the segmentation algorithm over a batch of observations to produce a contiguous work session with confidence scoring.
+     * Group consecutive observations into a coherent work session using the kotoba-lang/activity segmentation rules.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: segmentWorkSession.Params,
@@ -140,30 +172,34 @@ export namespace segmentWorkSession {
 }
 
 /**
- * Run the segmentation algorithm over a batch of observations to produce a contiguous work session with confidence scoring.
+ * Group consecutive observations into a coherent work session using the kotoba-lang/activity segmentation rules.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} durationMinutes
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"timestamp">} endedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [governorVerdict]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
  * @param {ActionParam.PrimitiveType<"string">} [observationId]
- * @param {ActionParam.PrimitiveType<"double">} [segmentationConfidence]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [segmentationMethod]
  * @param {ActionParam.PrimitiveType<"string">} sessionId
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"integer">} totalDurationMs
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [workerDid]
  */
 export interface segmentWorkSession extends ActionDefinition<segmentWorkSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'segmentWorkSession';
-    description: 'Run the segmentation algorithm over a batch of observations to produce a contiguous work session with confidence scoring.';
+    description: 'Group consecutive observations into a coherent work session using the kotoba-lang/activity segmentation rules.';
     displayName: 'Segment Work Session';
     modifiedEntities: {
       WorkSession: {

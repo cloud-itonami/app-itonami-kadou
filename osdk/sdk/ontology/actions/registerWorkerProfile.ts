@@ -11,23 +11,41 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerWorkerProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    captureRules: {
-      displayName: 'CaptureRules';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    consentGranted: {
-      displayName: 'ConsentGranted';
+    captureEnabled: {
+      displayName: 'CaptureEnabled';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    consentGrantedAt: {
+      displayName: 'ConsentGrantedAt';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dataRetentionDays: {
+      displayName: 'DataRetentionDays';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    displayName: {
+      displayName: 'DisplayName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,17 +65,29 @@ export namespace registerWorkerProfile {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    profileId: {
+      displayName: 'ProfileId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     registeredAt: {
       displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,23 +107,23 @@ export namespace registerWorkerProfile {
       nullable: false;
       type: 'string';
     };
-    workerId: {
-      displayName: 'WorkerId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Create or update a worker profile from a verified DID, establishing consent and capture rules.
+   * Create or update a worker profile, binding a DID to capture consent and data-retention preferences.
    */
   export interface Params {
-    readonly captureRules: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly consentGranted: ActionParam.PrimitiveType<'boolean'>;
+    readonly captureEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly consentGrantedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dataRetentionDays?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly displayName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +131,25 @@ export namespace registerWorkerProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly profileId: ActionParam.PrimitiveType<'string'>;
 
     readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly workerDid: ActionParam.PrimitiveType<'string'>;
-
-    readonly workerId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a worker profile from a verified DID, establishing consent and capture rules.
+     * Create or update a worker profile, binding a DID to capture consent and data-retention preferences.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerWorkerProfile.Params,
@@ -132,29 +164,33 @@ export namespace registerWorkerProfile {
 }
 
 /**
- * Create or update a worker profile from a verified DID, establishing consent and capture rules.
+ * Create or update a worker profile, binding a DID to capture consent and data-retention preferences.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} captureRules
- * @param {ActionParam.PrimitiveType<"boolean">} consentGranted
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [captureEnabled]
+ * @param {ActionParam.PrimitiveType<"timestamp">} consentGrantedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [dataRetentionDays]
+ * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} profileId
  * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workerDid
- * @param {ActionParam.PrimitiveType<"string">} workerId
  */
 export interface registerWorkerProfile extends ActionDefinition<registerWorkerProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerWorkerProfile';
-    description: 'Create or update a worker profile from a verified DID, establishing consent and capture rules.';
+    description: 'Create or update a worker profile, binding a DID to capture consent and data-retention preferences.';
     displayName: 'Register Worker Profile';
     modifiedEntities: {
       WorkerProfile: {

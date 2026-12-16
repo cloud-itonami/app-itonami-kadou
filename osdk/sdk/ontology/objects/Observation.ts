@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorkerProfile } from './WorkerProfile.js';
 import type { WorkSession } from './WorkSession.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +21,28 @@ import type {
 export namespace Observation {
   export type PropertyKeys =
     | 'activityType'
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'createdAt'
+    | 'durationMs'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
     | 'observationId'
-    | 'sourceDevice'
+    | 'ontologyVerificationState'
+    | 'profileId'
+    | 'repositoryAnchorId'
+    | 'sourceApp'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerDid'
-    | 'workerId';
+    | 'workerDid';
 
   export interface Links {
-    readonly sessions: WorkSession.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly workerProfile: $SingleLinkAccessor<WorkerProfile>;
+    readonly workSessions: WorkSession.ObjectSet;
   }
 
   export interface Props {
@@ -47,6 +55,12 @@ export namespace Observation {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CapturedAt'
      */
     readonly capturedAt: $PropType['timestamp'] | undefined;
@@ -56,6 +70,12 @@ export namespace Observation {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DurationMs'
+     */
+    readonly durationMs: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +109,27 @@ export namespace Observation {
     /**
      *   property status: active
      *
-     *   display name: 'SourceDevice'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceDevice: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProfileId'
+     */
+    readonly profileId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceApp'
+     */
+    readonly sourceApp: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +148,6 @@ export namespace Observation {
      *   display name: 'WorkerDid'
      */
     readonly workerDid: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerId'
-     */
-    readonly workerId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +178,7 @@ export interface Observation extends $ObjectTypeDefinition {
     strictProps: Observation.StrictProps;
     requiredProps: 'observationId';
     apiName: 'Observation';
-    description: 'A single time-stamped activity sample emitted by the capture agent, representing raw evidence of work-time before segmentation or attribution.';
+    description: 'A single time-stamped data point captured by the capture agent, representing raw activity evidence before segmentation or attribution.';
     displayName: 'Captured Observation';
     icon: {
       type: 'blueprint';
@@ -155,14 +187,16 @@ export interface Observation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sessions: $ObjectMetadata.Link<WorkSession, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       workerProfile: $ObjectMetadata.Link<WorkerProfile, false>;
+      workSessions: $ObjectMetadata.Link<WorkSession, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'observationId';
@@ -177,6 +211,12 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CapturedAt'
        */
       capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -186,6 +226,12 @@ export interface Observation extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DurationMs'
+       */
+      durationMs: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,9 +265,27 @@ export interface Observation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceDevice'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceDevice: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProfileId'
+       */
+      profileId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceApp'
+       */
+      sourceApp: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,12 +304,6 @@ export interface Observation extends $ObjectTypeDefinition {
        *   display name: 'WorkerDid'
        */
       workerDid: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerId'
-       */
-      workerId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.Observation';
     status: 'ACTIVE';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issueGovernorVerdict {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -20,7 +26,7 @@ export namespace issueGovernorVerdict {
     decidedAt: {
       displayName: 'DecidedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     decisionId: {
@@ -47,10 +53,34 @@ export namespace issueGovernorVerdict {
       nullable: false;
       type: 'string';
     };
+    governorVersion: {
+      displayName: 'GovernorVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    isHold: {
+      displayName: 'IsHold';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     rationale: {
       displayName: 'Rationale';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sessionId: {
@@ -59,11 +89,11 @@ export namespace issueGovernorVerdict {
       nullable: true;
       type: 'string';
     };
-    surveillanceThresholdExceeded: {
-      displayName: 'SurveillanceThresholdExceeded';
+    targetSessionId: {
+      displayName: 'TargetSessionId';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +116,14 @@ export namespace issueGovernorVerdict {
   };
 
   /**
-   * Run the independent governor against a proposed session to produce a commit, approve, or HOLD decision with rationale.
+   * Emit an independent governance verdict (commit, approve, or HOLD) on a work session after advisor-LLM review.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decidedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly decidedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly decisionId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,11 +133,19 @@ export namespace issueGovernorVerdict {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly governorVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly isHold?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly rationale: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sessionId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly surveillanceThresholdExceeded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly targetSessionId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +157,7 @@ export namespace issueGovernorVerdict {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the independent governor against a proposed session to produce a commit, approve, or HOLD decision with rationale.
+     * Emit an independent governance verdict (commit, approve, or HOLD) on a work session after advisor-LLM review.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issueGovernorVerdict.Params,
@@ -132,21 +172,26 @@ export namespace issueGovernorVerdict {
 }
 
 /**
- * Run the independent governor against a proposed session to produce a commit, approve, or HOLD decision with rationale.
+ * Emit an independent governance verdict (commit, approve, or HOLD) on a work session after advisor-LLM review.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} decidedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [decidedAt]
  * @param {ActionParam.PrimitiveType<"string">} decisionId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [governorVersion]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isHold]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} rationale
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [sessionId]
- * @param {ActionParam.PrimitiveType<"boolean">} [surveillanceThresholdExceeded]
+ * @param {ActionParam.PrimitiveType<"string">} targetSessionId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} verdict
@@ -154,7 +199,7 @@ export namespace issueGovernorVerdict {
 export interface issueGovernorVerdict extends ActionDefinition<issueGovernorVerdict.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issueGovernorVerdict';
-    description: 'Run the independent governor against a proposed session to produce a commit, approve, or HOLD decision with rationale.';
+    description: 'Emit an independent governance verdict (commit, approve, or HOLD) on a work session after advisor-LLM review.';
     displayName: 'Issue Governor Verdict';
     modifiedEntities: {
       GovernorDecision: {
